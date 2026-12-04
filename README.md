@@ -1,6 +1,5 @@
 # WatchForge
 
-![WatchForge neon banner](docs/asset/Futuristic%20WatchForge%20Neon%20Banner.png)
 
 [![Electron 45](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
