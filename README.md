@@ -1,4 +1,12 @@
+![WatchForge neon banner](docs/asset/Futuristic%20WatchForge%20Neon%20Banner.png)
+
 # WatchForge
+
+[![Electron 45](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![pnpm 10](https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
+[![MIT License](https://img.shields.io/badge/License-MIT-7B2CBF)](LICENSE)
 
 Connect. Create. Customize.
 
