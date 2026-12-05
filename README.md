@@ -1,38 +1,88 @@
+![WatchForge neon banner](docs/asset/Futuristic%20WatchForge%20Neon%20Banner.png)
+
 # WatchForge
 
-
+[![Tests](https://github.com/nikhil25803/watchforge/actions/workflows/test.yml/badge.svg)](https://github.com/nikhil25803/watchforge/actions/workflows/test.yml)
+[![Build](https://github.com/nikhil25803/watchforge/actions/workflows/build.yml/badge.svg)](https://github.com/nikhil25803/watchforge/actions/workflows/build.yml)
+[![Docker](https://github.com/nikhil25803/watchforge/actions/workflows/docker.yml/badge.svg)](https://github.com/nikhil25803/watchforge/actions/workflows/docker.yml)
 [![Electron 45](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![pnpm 10](https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![MIT License](https://img.shields.io/badge/License-MIT-7B2CBF)](LICENSE)
 
 Connect. Create. Customize.
 
-WatchForge is a desktop application for working with Bluetooth-enabled watches. The repository currently contains an Electron interface, a shared React UI package, and a Python command-line backend scaffold.
+WatchForge is a learning-focused desktop project for discovering and eventually communicating with Bluetooth-enabled watches. It combines an Electron and React desktop interface with a local Python API built with FastAPI and Bleak.
+
+The current milestone discovers nearby Bluetooth Low Energy (BLE) advertisers and streams them into the desktop application as they are found. Pairing, music transfer, watchface management, and device-specific protocols will be added later.
+
+## What works today
+
+- A monochrome Electron desktop application with a five-second welcome transition
+- A **Search devices** action that scans for 60 seconds
+- Live device results delivered with Server-Sent Events (SSE)
+- Device name, platform-specific identifier, and signal strength display
+- A FastAPI backend powered by Bleak
+- Native Make commands, reproducible Docker builds, and GitHub Actions CI
+- Automated renderer and backend tests that do not require Bluetooth hardware
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Person[User] --> UI[Electron + React UI]
+    UI -->|EventSource: GET /search| API[FastAPI on 127.0.0.1:8765]
+    API --> Scanner[Bleak scanner]
+    Scanner --> OS[Operating-system Bluetooth API]
+    OS --> Watches[Nearby BLE devices]
+    Watches -->|Advertisements| OS
+    API -->|device / complete / scan-error events| UI
+```
+
+In simple terms:
+
+1. The desktop application opens and reveals the search button after five seconds.
+2. Selecting the button opens one long-lived HTTP request to `GET /search`.
+3. FastAPI asks Bleak to start a 60-second scan.
+4. Bleak uses CoreBluetooth on macOS, WinRT on Windows, or BlueZ on Linux.
+5. Every newly discovered device is sent to the UI immediately as an SSE event.
+6. The UI updates its list without polling or refreshing the page.
+7. The backend sends a final `complete` event and releases the Bluetooth scanner.
 
 ## Repository layout
 
 ```text
 watchforge/
-├── apps/
-│   └── desktop/          # Electron + React desktop application
-├── packages/
-│   └── ui/               # Shared React components
-├── backend/              # uv-managed Python package and CLI
-└── docs/                 # Project documentation
+├── .github/workflows/       # Test, build, and Docker CI
+├── apps/desktop/           # Electron + React desktop application
+├── packages/ui/            # Shared React components
+├── backend/                # FastAPI, Bleak, and Python tests
+├── docs/                   # Project documentation and artwork
+├── Makefile                # Developer command interface
+├── compose.yaml            # Portable container setup
+└── compose.ble-linux.yaml  # Linux BlueZ container override
 ```
-
-Bluetooth, watch protocol, music transfer, and watchface support will be added as those features are implemented. The desktop application and Python backend currently run independently.
 
 ## Requirements
 
+- Git
+- GNU Make on macOS or Linux
 - [Node.js](https://nodejs.org/) 22.12 or newer
 - [pnpm](https://pnpm.io/installation) 10
 - [Python](https://www.python.org/downloads/) 3.12 or newer
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- A BLE adapter with operating-system permission to scan
+- Docker Desktop or Docker Engine only for the container workflows
 
-Confirm that the required tools are available:
+Confirm each required native tool separately:
+
+```bash
+git --version
+```
+
+```bash
+make --version
+```
 
 ```bash
 node --version
@@ -50,65 +100,304 @@ python3 --version
 uv --version
 ```
 
-## Clone the repository
+## Clone and install
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/nikhil25803/watchforge.git
+```
+
+Enter the project directory:
+
+```bash
 cd watchforge
 ```
 
-## Install dependencies
-
-Run both commands from the repository root:
+Install the locked JavaScript and Python dependencies:
 
 ```bash
-pnpm install
-uv sync --project backend
+make setup
 ```
 
-This creates the JavaScript workspace dependencies and the Python virtual environment at `backend/.venv`.
+The equivalent direct commands are:
 
-## Run the desktop application
+```bash
+pnpm install --frozen-lockfile
+```
 
-Start Electron in development mode with hot reload:
+```bash
+uv sync --project backend --locked
+```
+
+## Bluetooth permissions
+
+Bluetooth access is controlled by the operating system, not by WatchForge.
+
+### macOS
+
+The first native scan may display a Bluetooth permission prompt for the terminal or Python process. Allow it under **System Settings → Privacy & Security → Bluetooth**. Restart the backend after changing the permission.
+
+### Windows
+
+Enable Bluetooth in Windows Settings and confirm the adapter is working in Device Manager. Bleak uses the Windows Runtime Bluetooth APIs.
+
+### Linux
+
+Install and start BlueZ, then ensure the current user may access the system Bluetooth service. Bleak communicates with BlueZ through the system D-Bus.
+
+## Quick start with Make
+
+Start the backend and UI in the background:
+
+```bash
+make run
+```
+
+`make run` waits for `GET /health` before reporting success. Combined logs are written to `.watchforge/watchforge.log`.
+
+Follow the logs:
+
+```bash
+make logs
+```
+
+Stop both processes:
+
+```bash
+make stop
+```
+
+Run either process in the foreground when debugging it independently:
+
+```bash
+make run-backend
+```
+
+```bash
+make run-ui
+```
+
+## Make command reference
+
+| Command | Purpose |
+| --- | --- |
+| `make help` | Show every supported target |
+| `make setup` | Install locked pnpm and uv dependencies |
+| `make run` | Start UI and backend in the background |
+| `make stop` | Stop processes created by `make run` |
+| `make logs` | Follow combined development logs |
+| `make run-ui` | Run Electron in the foreground |
+| `make run-backend` | Run FastAPI in the foreground |
+| `make test-ui` | Run renderer tests and TypeScript checks |
+| `make test-backend` | Run Python tests |
+| `make test` | Run both test suites |
+| `make build-ui` | Package Electron for the current OS |
+| `make build-backend` | Build the Python wheel and source archive |
+| `make build` | Build UI and backend |
+| `make docker-build-ui` | Build the Linux Electron artifact image |
+| `make docker-build-backend` | Build the backend runtime image |
+| `make docker-build` | Build both images |
+| `make docker-export-ui` | Copy the container-built Linux UI to `dist/ui` |
+| `make docker-up` | Start the Compose backend |
+| `make docker-down` | Stop Compose services |
+
+## Running without Make
+
+Start the backend in one terminal:
+
+```bash
+uv run --project backend --locked watchforge-api
+```
+
+Start Electron in another terminal:
 
 ```bash
 pnpm dev
 ```
 
-Close the application window or press `Ctrl+C` in the terminal to stop it.
-
-## Run the Python backend
-
-In a separate terminal, run the current backend CLI:
+The backend listens only on `http://127.0.0.1:8765` by default. Override its binding when necessary:
 
 ```bash
-uv run --project backend watchforge
+WATCHFORGE_HOST=0.0.0.0 WATCHFORGE_PORT=9000 uv run --project backend watchforge-api
 ```
 
-Expected output:
+## API documentation
+
+FastAPI generates the API contract directly from the running application:
+
+- Swagger UI: [http://127.0.0.1:8765/docs](http://127.0.0.1:8765/docs)
+- OpenAPI JSON: [http://127.0.0.1:8765/openapi.json](http://127.0.0.1:8765/openapi.json)
+
+### `GET /health`
+
+Checks whether the backend is ready.
+
+```bash
+curl http://127.0.0.1:8765/health
+```
+
+Response:
+
+```json
+{"status":"ok"}
+```
+
+### `GET /search`
+
+Starts one 60-second BLE scan and returns `text/event-stream`. Only one scan can run at a time.
+
+```bash
+curl -N http://127.0.0.1:8765/search
+```
+
+A device event is emitted when a device is first seen. A second event may update an anonymous device after its name becomes available:
 
 ```text
-Hello from Watchforge!
+event: device
+data: {"id":"platform-specific-id","name":"Nearby Watch","rssi":-58}
 ```
 
-## Check the project
+Fields:
 
-Type-check the desktop application and shared UI package:
+- `id`: opaque platform identifier; do not assume it is always a MAC address
+- `name`: advertised device name or `null`
+- `rssi`: received signal strength in dBm; values closer to zero are generally stronger
+
+The successful terminal event is:
+
+```text
+event: complete
+data: {"device_count":1,"duration_seconds":60}
+```
+
+When Bluetooth is unavailable or permission is denied:
+
+```text
+event: scan-error
+data: {"code":"bluetooth_unavailable","message":"Bluetooth is unavailable or permission was denied."}
+```
+
+Starting a second search while one is active returns HTTP `409`:
+
+```json
+{"detail":"A device search is already running."}
+```
+
+## Tests and native builds
+
+Run all tests:
 
 ```bash
-pnpm typecheck
+make test
 ```
 
-## Create a local desktop build
-
-Create a runnable application for your current operating system:
+Build both deliverables:
 
 ```bash
-pnpm build
+make build
 ```
 
-Electron Forge writes the result to `apps/desktop/out/`. `pnpm package` runs the same verified packaging workflow.
+Electron Forge writes the desktop package to `apps/desktop/out/`. uv writes the Python wheel and source distribution to `backend/dist/`.
+
+The backend tests inject a fake scanner, so CI does not need Bluetooth hardware. A real adapter is still required to verify operating-system discovery and permissions.
+
+## Docker
+
+Docker serves two purposes here:
+
+1. Reproduce the backend runtime in a small image.
+2. Produce a Linux Electron package without running a desktop GUI in the container.
+
+Build both images:
+
+```bash
+make docker-build
+```
+
+Start the containerized API:
+
+```bash
+make docker-up
+```
+
+Export the Linux Electron artifact:
+
+```bash
+make docker-export-ui
+```
+
+Stop Compose:
+
+```bash
+make docker-down
+```
+
+### BLE from Docker
+
+The default Compose backend exposes API documentation and health checks, but Docker Desktop on macOS and Windows cannot directly use the host's native Bluetooth stack. Run the backend natively for real scanning on those platforms.
+
+On a trusted Linux machine using BlueZ, the optional override shares the host network and read-only system D-Bus socket:
+
+```bash
+docker compose -f compose.yaml -f compose.ble-linux.yaml up --build backend
+```
+
+Review the override before running it. Sharing host resources gives the container more access than the portable Compose configuration.
+
+## Continuous integration
+
+GitHub Actions runs three independent workflows on pushes and pull requests to `main`:
+
+- **Tests**: renderer tests and TypeScript checks in one job; mocked Python tests in another
+- **Build**: Linux Electron package and Python wheel/source distribution, uploaded as workflow artifacts
+- **Docker**: independent BuildKit validation of the UI and backend Dockerfiles without publishing images
+
+Each workflow keeps UI and backend results separate, making failures easy to locate while allowing unrelated jobs to run in parallel.
+
+## Troubleshooting
+
+### The search button says the backend is unavailable
+
+Check backend health:
+
+```bash
+curl --fail http://127.0.0.1:8765/health
+```
+
+If `make run` was used, inspect its logs:
+
+```bash
+make logs
+```
+
+### Bluetooth is unavailable
+
+Confirm Bluetooth is enabled, grant the platform permission described above, and restart the backend. Containerized scans on macOS and Windows are expected to fail; use the native backend.
+
+### A scan is already running
+
+Wait for the existing 60-second search to complete. The backend deliberately permits only one scanner because operating-system adapters generally cannot perform independent overlapping discovery sessions reliably.
+
+### A stale Make process is reported
+
+Stop the recorded process and restart:
+
+```bash
+make stop
+```
+
+```bash
+make run
+```
+
+## Current limitations
+
+- The Python backend must be started separately from packaged Electron builds.
+- Device discovery does not yet pair or connect.
+- Device identifiers and permission behavior differ by operating system.
+- Docker UI images build artifacts; they do not attempt to display Electron through X11.
+- CI builds Linux desktop artifacts only.
 
 ## License
 

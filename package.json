@@ -3,11 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.18.0",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "pnpm --filter @watchforge/desktop start",
+    "test": "pnpm --filter @watchforge/desktop run test && uv run --project backend pytest backend/tests -q",
     "typecheck": "pnpm --filter @watchforge/ui run typecheck && pnpm --filter @watchforge/desktop run typecheck",
     "build": "pnpm typecheck && pnpm --filter @watchforge/desktop build",
     "package": "pnpm build"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }
