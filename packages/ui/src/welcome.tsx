@@ -1,8 +1,12 @@
-export function Welcome() {
+type WelcomeProps = {
+  compact?: boolean;
+};
+
+export function Welcome({ compact = false }: WelcomeProps) {
   return (
-    <main className="welcome">
+    <header className={`welcome${compact ? ' welcome--compact' : ''}`}>
       <h1>WatchForge</h1>
       <p className="welcome__tagline">Connect. Create. Customize.</p>
-    </main>
+    </header>
   );
 }
