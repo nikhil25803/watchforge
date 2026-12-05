@@ -28,12 +28,15 @@ class FakeScanner:
 
 
 def test_scan_emits_unique_devices_and_name_upgrade() -> None:
+    discovered_devices = {}
+
     async def collect_events():
         return [
             event
             async for event in scan_events(
                 timeout_seconds=0.01,
                 scanner_factory=FakeScanner,
+                discovered_devices=discovered_devices,
             )
         ]
 
@@ -45,3 +48,5 @@ def test_scan_emits_unique_devices_and_name_upgrade() -> None:
         DeviceEvent(id="device-2", name="Watch Two", rssi=-80),
     ]
     assert events[-1] == CompleteEvent(device_count=2, duration_seconds=0.01)
+    assert discovered_devices["device-1"].name == "Watch One"
+    assert discovered_devices["device-2"].address == "device-2"

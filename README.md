@@ -14,14 +14,15 @@ Connect. Create. Customize.
 
 WatchForge is a learning-focused desktop project for discovering and eventually communicating with Bluetooth-enabled watches. It combines an Electron and React desktop interface with a local Python API built with FastAPI and Bleak.
 
-The current milestone discovers nearby Bluetooth Low Energy (BLE) advertisers and streams them into the desktop application as they are found. Pairing, music transfer, watchface management, and device-specific protocols will be added later.
+The current milestone discovers nearby Bluetooth Low Energy (BLE) advertisers, connects to a selected device, and displays its basic connection details. Pairing, music transfer, watchface management, and device-specific protocols will be added later.
 
 ## What works today
 
 - A monochrome Electron desktop application with a five-second welcome transition
 - A **Search devices** action that scans for 60 seconds
 - Live device results delivered with Server-Sent Events (SSE)
-- Device name, platform-specific identifier, and signal strength display
+- Click-to-connect device results and a collapsible dashboard
+- Device name, platform-specific identifier, signal strength, and GATT service count
 - A FastAPI backend powered by Bleak
 - Native Make commands, reproducible Docker builds, and GitHub Actions CI
 - Automated renderer and backend tests that do not require Bluetooth hardware
@@ -32,8 +33,11 @@ The current milestone discovers nearby Bluetooth Low Energy (BLE) advertisers an
 flowchart LR
     Person[User] --> UI[Electron + React UI]
     UI -->|EventSource: GET /search| API[FastAPI on 127.0.0.1:8765]
+    UI -->|POST /connect and /disconnect| API
     API --> Scanner[Bleak scanner]
+    API --> Client[Bleak client]
     Scanner --> OS[Operating-system Bluetooth API]
+    Client --> OS
     OS --> Watches[Nearby BLE devices]
     Watches -->|Advertisements| OS
     API -->|device / complete / scan-error events| UI
@@ -48,6 +52,9 @@ In simple terms:
 5. Every newly discovered device is sent to the UI immediately as an SSE event.
 6. The UI updates its list without polling or refreshing the page.
 7. The backend sends a final `complete` event and releases the Bluetooth scanner.
+8. Selecting a result closes the scan and opens the device dashboard immediately.
+9. The UI calls `POST /connect`; Bleak connects using the device returned by the scanner and discovers its GATT services.
+10. Disconnect returns to search and releases the operating system's BLE connection.
 
 ## Repository layout
 
@@ -278,10 +285,50 @@ event: scan-error
 data: {"code":"bluetooth_unavailable","message":"Bluetooth is unavailable or permission was denied."}
 ```
 
-Starting a second search while one is active returns HTTP `409`:
+Starting another Bluetooth operation while a scan or connection is active returns HTTP `409`:
 
 ```json
-{"detail":"A device search is already running."}
+{"detail":"Bluetooth is already in use."}
+```
+
+### `POST /connect`
+
+Connects to a device from the latest search. Device IDs are opaque, so copy the exact `id` received from `GET /search`:
+
+```bash
+curl --request POST http://127.0.0.1:8765/connect \
+  --header "Content-Type: application/json" \
+  --data '{"device_id":"platform-specific-id"}'
+```
+
+Response:
+
+```json
+{
+  "status": "connected",
+  "device": {
+    "id": "platform-specific-id",
+    "name": "Nearby Watch",
+    "rssi": -58,
+    "service_count": 6
+  }
+}
+```
+
+The backend supports one connection at a time. A device that was not found by the latest search returns `404`; a busy adapter or existing connection returns `409`; an operating-system connection failure returns `503`.
+
+### `POST /disconnect`
+
+Disconnects the active device. The operation is safe when no device is connected.
+
+```bash
+curl --request POST http://127.0.0.1:8765/disconnect
+```
+
+Response:
+
+```json
+{"status":"disconnected"}
 ```
 
 ## Tests and native builds
@@ -375,9 +422,9 @@ make logs
 
 Confirm Bluetooth is enabled, grant the platform permission described above, and restart the backend. Containerized scans on macOS and Windows are expected to fail; use the native backend.
 
-### A scan is already running
+### Bluetooth is already in use
 
-Wait for the existing 60-second search to complete. The backend deliberately permits only one scanner because operating-system adapters generally cannot perform independent overlapping discovery sessions reliably.
+Finish or disconnect the current operation before starting another search. The backend deliberately permits only one scan or connection at a time because adapter support for overlapping BLE operations differs by operating system.
 
 ### A stale Make process is reported
 
@@ -394,7 +441,8 @@ make run
 ## Current limitations
 
 - The Python backend must be started separately from packaged Electron builds.
-- Device discovery does not yet pair or connect.
+- Connections do not pair or read device-specific characteristics yet.
+- Connection status reflects the latest explicit connect or disconnect action; unexpected remote disconnects are not streamed to the UI yet.
 - Device identifiers and permission behavior differ by operating system.
 - Docker UI images build artifacts; they do not attempt to display Electron through X11.
 - CI builds Linux desktop artifacts only.

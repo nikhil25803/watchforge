@@ -36,11 +36,15 @@ async def scan_events(
     timeout_seconds: float = SCAN_DURATION_SECONDS,
     *,
     scanner_factory: Callable[..., Any] = BleakScanner,
+    discovered_devices: dict[str, BLEDevice] | None = None,
 ) -> AsyncIterator[ScanEvent]:
     queue: asyncio.Queue[DeviceEvent] = asyncio.Queue()
     seen: dict[str, DeviceEvent] = {}
 
     def on_detection(device: BLEDevice, advertisement: AdvertisementData) -> None:
+        if discovered_devices is not None:
+            discovered_devices[device.address] = device
+
         name = advertisement.local_name or device.name
         discovered = DeviceEvent(
             id=device.address,
