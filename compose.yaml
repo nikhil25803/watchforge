@@ -1,0 +1,33 @@
+name: watchforge
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: watchforge-backend:local
+    environment:
+      WATCHFORGE_HOST: 0.0.0.0
+      WATCHFORGE_PORT: "8765"
+    ports:
+      - "127.0.0.1:8765:8765"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health')"
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  ui-build:
+    profiles:
+      - build
+    build:
+      context: .
+      dockerfile: apps/desktop/Dockerfile
+    image: watchforge-ui-build:local
+    volumes:
+      - ./dist/ui:/artifacts

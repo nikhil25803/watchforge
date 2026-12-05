@@ -1,0 +1,11 @@
+.git
+.github
+.watchforge
+**/.venv
+**/.vite
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+**/out
+**/dist
+*.log

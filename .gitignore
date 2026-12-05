@@ -151,3 +151,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+
+# Local WatchForge process state
+.watchforge/

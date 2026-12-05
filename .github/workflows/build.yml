@@ -1,0 +1,58 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui:
+    name: UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install pnpm
+        run: npm install --global pnpm@10.18.0
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Package Electron application
+        run: pnpm build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: watchforge-linux-x64
+          path: apps/desktop/out
+          if-no-files-found: error
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Build Python package
+        run: uv build --project backend
+      - uses: actions/upload-artifact@v7
+        with:
+          name: watchforge-python
+          path: backend/dist
+          if-no-files-found: error
