@@ -1,6 +1,15 @@
 :root {
-  color: #f7f7f8;
-  background: #0c0d0f;
+  --background: #ffffff;
+  --surface: #f6f6f6;
+  --surface-hover: #ebebeb;
+  --text: #080808;
+  --muted: #666666;
+  --border: #d4d4d4;
+  --inverse: #ffffff;
+
+  color: var(--text);
+  background: var(--background);
+  color-scheme: light;
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
@@ -16,7 +25,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: radial-gradient(circle at 50% 44%, rgb(204 43 255 / 8%), transparent 28rem), #0c0d0f;
+  background: var(--background);
 }
 
 #root,
@@ -42,10 +51,12 @@ body {
 
 .welcome h1 {
   margin: 0;
+  color: #000000;
   font-size: clamp(3rem, 10vw, 6.5rem);
   font-style: italic;
   font-weight: 500;
   letter-spacing: -0.05em;
+  text-shadow: 0 5px 18px rgb(0 0 0 / 20%);
   transition: font-size 700ms ease;
 }
 
@@ -58,14 +69,14 @@ body {
   width: 4rem;
   height: 2px;
   margin: 1.25rem auto 0;
-  background: linear-gradient(90deg, transparent, #d42cff, transparent);
-  box-shadow: 0 0 18px rgb(212 44 255 / 65%);
+  background: linear-gradient(90deg, transparent, #000000, transparent);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 25%);
   content: "";
 }
 
 .welcome__tagline {
   margin: 1.25rem 0 0;
-  color: #9295a1;
+  color: var(--muted);
   font-size: clamp(0.9rem, 2vw, 1.05rem);
   letter-spacing: 0.08em;
 }
@@ -81,11 +92,11 @@ body {
 .search-button {
   min-width: 12rem;
   padding: 0.85rem 1.4rem;
-  border: 1px solid #d42cff;
+  border: 1px solid #000000;
   border-radius: 999px;
-  color: #f7f7f8;
-  background: #17131c;
-  box-shadow: 0 0 22px rgb(212 44 255 / 18%);
+  color: var(--inverse);
+  background: #000000;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
   cursor: pointer;
   font: inherit;
   font-weight: 600;
@@ -96,13 +107,13 @@ body {
 }
 
 .search-button:hover:not(:disabled) {
-  background: #211527;
-  box-shadow: 0 0 28px rgb(212 44 255 / 30%);
+  background: #242424;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 24%);
   transform: translateY(-1px);
 }
 
 .search-button:focus-visible {
-  outline: 2px solid #f7f7f8;
+  outline: 2px solid #000000;
   outline-offset: 3px;
 }
 
@@ -114,11 +125,12 @@ body {
 .search-status {
   min-height: 3.5rem;
   padding: 0.75rem 0;
-  color: #9295a1;
+  color: var(--muted);
 }
 
 .search-error {
-  color: #f09bdc;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .device-list {
@@ -141,10 +153,10 @@ body {
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.1rem;
-  border: 1px solid #292a30;
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   color: inherit;
-  background: #131417;
+  background: var(--surface);
   cursor: pointer;
   font: inherit;
   text-align: left;
@@ -155,13 +167,13 @@ body {
 }
 
 .device button:hover {
-  border-color: #784087;
-  background: #18131c;
+  border-color: #000000;
+  background: var(--surface-hover);
   transform: translateY(-1px);
 }
 
 .device button:focus-visible {
-  outline: 2px solid #d42cff;
+  outline: 2px solid #000000;
   outline-offset: 3px;
 }
 
@@ -177,7 +189,7 @@ body {
 
 .device div > span,
 .device__signal {
-  color: #9295a1;
+  color: var(--muted);
   font-size: 0.8rem;
 }
 
@@ -193,7 +205,7 @@ body {
   display: grid;
   min-height: 100vh;
   grid-template-columns: 15rem 1fr;
-  background: #0c0d0f;
+  background: var(--background);
   transition: grid-template-columns 240ms ease;
 }
 
@@ -206,8 +218,8 @@ body {
   min-width: 0;
   flex-direction: column;
   padding: 1.5rem 1rem;
-  border-right: 1px solid #25262b;
-  background: #101114;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .sidebar__brand {
@@ -218,6 +230,7 @@ body {
   font-style: italic;
   font-weight: 650;
   letter-spacing: -0.04em;
+  text-shadow: 0 3px 10px rgb(0 0 0 / 16%);
   white-space: nowrap;
 }
 
@@ -245,7 +258,7 @@ body {
   padding: 0.75rem;
   border: 1px solid transparent;
   border-radius: 0.6rem;
-  color: #9295a1;
+  color: var(--muted);
   background: transparent;
   cursor: pointer;
   font: inherit;
@@ -255,17 +268,19 @@ body {
 
 .sidebar__item:hover:not(:disabled),
 .sidebar__item--active {
-  color: #f7f7f8;
-  background: #19151d;
+  color: var(--text);
+  background: var(--surface-hover);
 }
 
 .sidebar__item--active {
-  border-color: #3c2742;
-  box-shadow: inset 2px 0 #d42cff;
+  border-color: #000000;
+  color: var(--inverse);
+  background: #000000;
+  box-shadow: inset 2px 0 #000000;
 }
 
 .sidebar__item:focus-visible {
-  outline: 2px solid #d42cff;
+  outline: 2px solid #000000;
   outline-offset: 2px;
 }
 
@@ -279,7 +294,7 @@ body {
   width: 1.5rem;
   flex: 0 0 1.5rem;
   place-items: center;
-  color: #d42cff;
+  color: currentColor;
 }
 
 .dashboard--collapsed .sidebar__brand {
@@ -302,7 +317,7 @@ body {
 .dashboard__content {
   min-width: 0;
   padding: clamp(2rem, 5vw, 4rem);
-  background: radial-gradient(circle at 65% 20%, rgb(204 43 255 / 7%), transparent 30rem), #0c0d0f;
+  background: var(--background);
 }
 
 .dashboard__header {
@@ -325,7 +340,7 @@ body {
 
 .eyebrow {
   margin: 0 0 0.55rem;
-  color: #9295a1;
+  color: var(--muted);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -337,10 +352,10 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.55rem 0.8rem;
-  border: 1px solid #34353b;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  color: #babcc5;
-  background: #141519;
+  color: var(--text);
+  background: var(--surface);
   font-size: 0.8rem;
 }
 
@@ -348,25 +363,25 @@ body {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: #9295a1;
+  background: var(--muted);
   content: "";
 }
 
 .connection-status--connected::before {
-  background: #d42cff;
-  box-shadow: 0 0 10px rgb(212 44 255 / 80%);
+  background: #000000;
+  box-shadow: 0 0 8px rgb(0 0 0 / 35%);
 }
 
 .connection-status--connection-failed::before {
-  background: #f09bdc;
+  background: var(--muted);
 }
 
 .device-details,
 .connection-error {
   max-width: 58rem;
-  border: 1px solid #292a30;
+  border: 1px solid var(--border);
   border-radius: 0.9rem;
-  background: #131417;
+  background: var(--background);
 }
 
 .device-details__heading {
@@ -374,15 +389,15 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem;
-  border-bottom: 1px solid #292a30;
+  border-bottom: 1px solid var(--border);
 }
 
 .connection-pulse {
   width: 0.75rem;
   height: 0.75rem;
   border-radius: 50%;
-  background: #d42cff;
-  box-shadow: 0 0 0 0 rgb(212 44 255 / 55%);
+  background: #000000;
+  box-shadow: 0 0 0 0 rgb(0 0 0 / 30%);
   animation: pulse 1.25s infinite;
 }
 
@@ -395,11 +410,11 @@ body {
 .device-details dl > div {
   min-width: 0;
   padding: 1.5rem;
-  border-bottom: 1px solid #25262b;
+  border-bottom: 1px solid var(--border);
 }
 
 .device-details dl > div:nth-child(odd) {
-  border-right: 1px solid #25262b;
+  border-right: 1px solid var(--border);
 }
 .device-details dl > div:nth-last-child(-n + 2) {
   border-bottom: 0;
@@ -407,7 +422,7 @@ body {
 
 .device-details dt {
   margin-bottom: 0.5rem;
-  color: #9295a1;
+  color: var(--muted);
   font-size: 0.75rem;
   text-transform: uppercase;
 }
@@ -425,8 +440,9 @@ body {
   gap: 1rem;
   margin-bottom: 1rem;
   padding: 0.9rem 1rem;
-  border-color: #66375e;
-  color: #f09bdc;
+  border-color: #000000;
+  color: var(--text);
+  background: var(--surface);
 }
 
 .connection-error p {
@@ -435,10 +451,10 @@ body {
 
 .connection-error button {
   padding: 0.55rem 0.8rem;
-  border: 1px solid #d42cff;
+  border: 1px solid #000000;
   border-radius: 999px;
-  color: #f7f7f8;
-  background: #211527;
+  color: var(--inverse);
+  background: #000000;
   cursor: pointer;
   font: inherit;
   white-space: nowrap;
@@ -457,10 +473,10 @@ body {
 
 @keyframes pulse {
   70% {
-    box-shadow: 0 0 0 0.7rem rgb(212 44 255 / 0%);
+    box-shadow: 0 0 0 0.7rem rgb(0 0 0 / 0%);
   }
   100% {
-    box-shadow: 0 0 0 0 rgb(212 44 255 / 0%);
+    box-shadow: 0 0 0 0 rgb(0 0 0 / 0%);
   }
 }
 
@@ -498,7 +514,7 @@ body {
   .device-details dl > div,
   .device-details dl > div:nth-child(odd) {
     border-right: 0;
-    border-bottom: 1px solid #25262b;
+    border-bottom: 1px solid var(--border);
   }
   .device-details dl > div:last-child {
     border-bottom: 0;
