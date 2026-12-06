@@ -5,7 +5,7 @@ import httpx
 import pytest
 from bleak.exc import BleakError
 
-import watchforge.api as api
+from watchforge import api
 from watchforge.ble import CompleteEvent, DeviceEvent
 
 
@@ -114,9 +114,7 @@ class FakeClient:
 async def test_connects_discovered_device_and_disconnects(monkeypatch) -> None:
     device = SimpleNamespace(address="device-1", name="Nearby Watch")
     api._discovered_devices["device-1"] = device
-    api._discovered_details["device-1"] = DeviceEvent(
-        id="device-1", name="Nearby Watch", rssi=-42
-    )
+    api._discovered_details["device-1"] = DeviceEvent(id="device-1", name="Nearby Watch", rssi=-42)
     monkeypatch.setattr(api, "_client_factory", FakeClient)
 
     transport = httpx.ASGITransport(app=api.app)
@@ -154,9 +152,7 @@ async def test_connect_reports_ble_failure(monkeypatch) -> None:
             raise BleakError("connection failed")
 
     api._discovered_devices["device-1"] = SimpleNamespace(address="device-1")
-    api._discovered_details["device-1"] = DeviceEvent(
-        id="device-1", name="Watch", rssi=-55
-    )
+    api._discovered_details["device-1"] = DeviceEvent(id="device-1", name="Watch", rssi=-55)
     monkeypatch.setattr(api, "_client_factory", FailingClient)
 
     transport = httpx.ASGITransport(app=api.app)
@@ -171,9 +167,7 @@ async def test_connect_reports_ble_failure(monkeypatch) -> None:
 async def test_connect_rejects_a_second_device() -> None:
     api._connection = api.ConnectionResponse(
         status="connected",
-        device=api.ConnectedDevice(
-            id="device-1", name="Watch One", rssi=-42, service_count=2
-        ),
+        device=api.ConnectedDevice(id="device-1", name="Watch One", rssi=-42, service_count=2),
     )
 
     transport = httpx.ASGITransport(app=api.app)

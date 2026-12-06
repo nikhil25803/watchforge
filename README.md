@@ -65,6 +65,7 @@ watchforge/
 ├── packages/ui/            # Shared React components
 ├── backend/                # FastAPI, Bleak, and Python tests
 ├── docs/                   # Project documentation and artwork
+├── CHANGELOG.md            # Notes for each published version
 ├── Makefile                # Developer command interface
 ├── compose.yaml            # Portable container setup
 └── compose.ble-linux.yaml  # Linux BlueZ container override
@@ -194,6 +195,12 @@ make run-ui
 | `make run` | Start UI and backend in the background |
 | `make stop` | Stop processes created by `make run` |
 | `make logs` | Follow combined development logs |
+| `make format-ui` | Format desktop and shared UI code with Biome |
+| `make format-backend` | Format backend code with Ruff |
+| `make format` | Format both UI and backend code |
+| `make lint-ui` | Check UI formatting and lint rules |
+| `make lint-backend` | Check backend formatting and lint rules |
+| `make lint` | Check both UI and backend code |
 | `make run-ui` | Run Electron in the foreground |
 | `make run-backend` | Run FastAPI in the foreground |
 | `make test-ui` | Run renderer tests and TypeScript checks |
@@ -356,6 +363,34 @@ Docker serves two purposes here:
 1. Reproduce the backend runtime in a small image.
 2. Produce a Linux Electron package without running a desktop GUI in the container.
 
+### Quick run with published images
+
+Release images are published for Linux AMD64. Start the local API from GHCR:
+
+```bash
+docker run --rm --name watchforge-backend --platform linux/amd64 -p 127.0.0.1:8765:8765 ghcr.io/nikhil25803/watchforge-backend:latest
+```
+
+Open [http://127.0.0.1:8765/docs](http://127.0.0.1:8765/docs) to verify the backend. This portable container does not have access to native Bluetooth on Docker Desktop; use the native backend for BLE on macOS or Windows.
+
+The UI image exports a packaged Linux Electron application instead of trying to open a desktop window inside Docker. Create an output directory:
+
+```bash
+mkdir -p dist/ui
+```
+
+Export the application:
+
+```bash
+docker run --rm --platform linux/amd64 -v "$PWD/dist/ui:/artifacts" ghcr.io/nikhil25803/watchforge-ui:latest
+```
+
+For reproducible downloads, replace `latest` with `v0.0.1` in either command.
+
+The images must be public to use these commands without authentication. After the first release publishes each GHCR package, an owner must open its package settings and change its visibility to **Public**. GitHub does not allow a public package to be made private again.
+
+### Build images locally
+
 Build both images:
 
 ```bash
@@ -401,6 +436,43 @@ GitHub Actions runs three independent workflows on pushes and pull requests to `
 - **Docker**: independent BuildKit validation of the UI and backend Dockerfiles without publishing images
 
 Each workflow keeps UI and backend results separate, making failures easy to locate while allowing unrelated jobs to run in parallel.
+
+The release workflow runs only for tags matching `v*.*.*`. It first verifies that the tagged commit belongs to `main` and that the tag matches every project version. Tests and native builds must then pass before it publishes these tags:
+
+- `ghcr.io/nikhil25803/watchforge-ui:<git-tag>` and `:latest`
+- `ghcr.io/nikhil25803/watchforge-backend:<git-tag>` and `:latest`
+
+Pull requests and pushes to `main` continue to build the Dockerfiles without publishing images.
+
+## Creating a release
+
+Release `v0.0.1` only after its pull request is merged and all `main` checks pass.
+
+Switch to `main`:
+
+```bash
+git switch main
+```
+
+Update it without creating a merge commit:
+
+```bash
+git pull --ff-only
+```
+
+Create the annotated tag:
+
+```bash
+git tag -a v0.0.1 -m "WatchForge v0.0.1"
+```
+
+Push only the tag:
+
+```bash
+git push origin v0.0.1
+```
+
+The tag starts the gated release workflow. See [CHANGELOG.md](CHANGELOG.md) for the release contents.
 
 ## Troubleshooting
 

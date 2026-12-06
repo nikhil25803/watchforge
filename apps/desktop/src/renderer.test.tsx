@@ -118,10 +118,9 @@ describe('device search', () => {
     render(<App />);
     act(() => vi.advanceTimersByTime(5_000));
     fireEvent.click(screen.getByRole('button', { name: 'Search devices' }));
-    act(() => MockEventSource.instances[0].emit(
-      'device',
-      { id: 'watch-1', name: 'Watch', rssi: -50 },
-    ));
+    act(() =>
+      MockEventSource.instances[0].emit('device', { id: 'watch-1', name: 'Watch', rssi: -50 }),
+    );
     fireEvent.click(screen.getByRole('button', { name: /Watch/ }));
     await act(async () => undefined);
 
@@ -129,9 +128,8 @@ describe('device search', () => {
     await act(async () => undefined);
 
     expect(screen.getByRole('button', { name: 'Search again' })).toBeTruthy();
-    expect(fetchMock).toHaveBeenLastCalledWith(
-      'http://127.0.0.1:8765/disconnect',
-      { method: 'POST' },
-    );
+    expect(fetchMock).toHaveBeenLastCalledWith('http://127.0.0.1:8765/disconnect', {
+      method: 'POST',
+    });
   });
 });

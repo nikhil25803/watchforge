@@ -1,21 +1,22 @@
 :root {
   color: #f7f7f8;
   background: #0c0d0f;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 html,
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 50% 44%, rgb(204 43 255 / 8%), transparent 28rem),
-    #0c0d0f;
+  background: radial-gradient(circle at 50% 44%, rgb(204 43 255 / 8%), transparent 28rem), #0c0d0f;
 }
 
 #root,
@@ -29,7 +30,9 @@ body {
   place-content: center;
   padding: 2rem;
   text-align: center;
-  transition: min-height 700ms ease, padding 700ms ease;
+  transition:
+    min-height 700ms ease,
+    padding 700ms ease;
 }
 
 .welcome--compact {
@@ -86,7 +89,10 @@ body {
   cursor: pointer;
   font: inherit;
   font-weight: 600;
-  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .search-button:hover:not(:disabled) {
@@ -142,7 +148,10 @@ body {
   cursor: pointer;
   font: inherit;
   text-align: left;
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
 }
 
 .device button:hover {
@@ -212,8 +221,12 @@ body {
   white-space: nowrap;
 }
 
-.sidebar__brand-full { display: inline; }
-.sidebar__brand-short { display: none; }
+.sidebar__brand-full {
+  display: inline;
+}
+.sidebar__brand-short {
+  display: none;
+}
 
 .sidebar nav {
   flex: 1;
@@ -279,15 +292,17 @@ body {
   display: none;
 }
 
-.dashboard--collapsed .sidebar__brand-short { display: inline; }
-.dashboard--collapsed .sidebar__item { justify-content: center; }
+.dashboard--collapsed .sidebar__brand-short {
+  display: inline;
+}
+.dashboard--collapsed .sidebar__item {
+  justify-content: center;
+}
 
 .dashboard__content {
   min-width: 0;
   padding: clamp(2rem, 5vw, 4rem);
-  background:
-    radial-gradient(circle at 65% 20%, rgb(204 43 255 / 7%), transparent 30rem),
-    #0c0d0f;
+  background: radial-gradient(circle at 65% 20%, rgb(204 43 255 / 7%), transparent 30rem), #0c0d0f;
 }
 
 .dashboard__header {
@@ -342,7 +357,9 @@ body {
   box-shadow: 0 0 10px rgb(212 44 255 / 80%);
 }
 
-.connection-status--connection-failed::before { background: #f09bdc; }
+.connection-status--connection-failed::before {
+  background: #f09bdc;
+}
 
 .device-details,
 .connection-error {
@@ -381,8 +398,12 @@ body {
   border-bottom: 1px solid #25262b;
 }
 
-.device-details dl > div:nth-child(odd) { border-right: 1px solid #25262b; }
-.device-details dl > div:nth-last-child(-n + 2) { border-bottom: 0; }
+.device-details dl > div:nth-child(odd) {
+  border-right: 1px solid #25262b;
+}
+.device-details dl > div:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
 
 .device-details dt {
   margin-bottom: 0.5rem;
@@ -408,7 +429,9 @@ body {
   color: #f09bdc;
 }
 
-.connection-error p { margin: 0; }
+.connection-error p {
+  margin: 0;
+}
 
 .connection-error button {
   padding: 0.55rem 0.8rem;
@@ -422,29 +445,64 @@ body {
 }
 
 @keyframes reveal-search {
-  from { opacity: 0; transform: translateY(1rem); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes pulse {
-  70% { box-shadow: 0 0 0 0.7rem rgb(212 44 255 / 0%); }
-  100% { box-shadow: 0 0 0 0 rgb(212 44 255 / 0%); }
+  70% {
+    box-shadow: 0 0 0 0.7rem rgb(212 44 255 / 0%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(212 44 255 / 0%);
+  }
 }
 
 @media (max-width: 32rem) {
-  .welcome--compact { min-height: 10rem; }
-  .device button { align-items: flex-start; }
-  .dashboard { grid-template-columns: 4.75rem 1fr; }
+  .welcome--compact {
+    min-height: 10rem;
+  }
+  .device button {
+    align-items: flex-start;
+  }
+  .dashboard {
+    grid-template-columns: 4.75rem 1fr;
+  }
   .sidebar__brand-full,
-  .sidebar__label { display: none; }
-  .sidebar__brand-short { display: inline; }
-  .sidebar__item { justify-content: center; }
-  .dashboard__content { padding: 1.5rem 1rem; }
-  .dashboard__header { align-items: flex-start; flex-direction: column; gap: 1rem; }
-  .device-details dl { grid-template-columns: 1fr; }
+  .sidebar__label {
+    display: none;
+  }
+  .sidebar__brand-short {
+    display: inline;
+  }
+  .sidebar__item {
+    justify-content: center;
+  }
+  .dashboard__content {
+    padding: 1.5rem 1rem;
+  }
+  .dashboard__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .device-details dl {
+    grid-template-columns: 1fr;
+  }
   .device-details dl > div,
-  .device-details dl > div:nth-child(odd) { border-right: 0; border-bottom: 1px solid #25262b; }
-  .device-details dl > div:last-child { border-bottom: 0; }
+  .device-details dl > div:nth-child(odd) {
+    border-right: 0;
+    border-bottom: 1px solid #25262b;
+  }
+  .device-details dl > div:last-child {
+    border-bottom: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -456,6 +514,10 @@ body {
     transition: none;
   }
 
-  .device-search { animation: none; }
-  .connection-pulse { animation: none; }
+  .device-search {
+    animation: none;
+  }
+  .connection-pulse {
+    animation: none;
+  }
 }

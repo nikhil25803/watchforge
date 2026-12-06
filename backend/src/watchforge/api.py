@@ -81,7 +81,7 @@ operating system's Bluetooth Low Energy adapter.
 `GET /search` streams discoveries, while `POST /connect` and `POST /disconnect`
 manage one active watch connection. The service is local and has no authentication.
 """,
-    version="0.1.0",
+    version="0.0.1",
     lifespan=lifespan,
     openapi_tags=[
         {"name": "System", "description": "Service readiness."},
@@ -95,6 +95,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=[],
 )
+
 
 def _sse(event: str, data: dict[str, object]) -> str:
     payload = json.dumps(data, separators=(",", ":"))
@@ -243,7 +244,9 @@ async def connect_device(request: ConnectRequest) -> ConnectionResponse:
     device = _discovered_devices.get(request.device_id)
     details = _discovered_details.get(request.device_id)
     if device is None or details is None:
-        raise HTTPException(status_code=404, detail="Search for this device again before connecting.")
+        raise HTTPException(
+            status_code=404, detail="Search for this device again before connecting."
+        )
 
     try:
         await asyncio.wait_for(_operation_lock.acquire(), timeout=2)
