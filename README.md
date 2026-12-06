@@ -1,6 +1,6 @@
-![WatchForge neon banner](docs/asset/Futuristic%20WatchForge%20Neon%20Banner.png)
+<img width="1470" height="203" alt="image" src="https://github.com/user-attachments/assets/38b5f64a-aeca-4dd6-99cc-3ffca44f87b0" />
 
-# WatchForge
+<br>
 
 [![Tests](https://github.com/nikhil25803/watchforge/actions/workflows/test.yml/badge.svg)](https://github.com/nikhil25803/watchforge/actions/workflows/test.yml)
 [![Build](https://github.com/nikhil25803/watchforge/actions/workflows/build.yml/badge.svg)](https://github.com/nikhil25803/watchforge/actions/workflows/build.yml)
