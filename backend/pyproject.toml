@@ -1,6 +1,6 @@
 [project]
 name = "watchforge"
-version = "0.0.1"
+version = "0.1.2"
 description = "Python backend for Watchforge"
 readme = "README.md"
 requires-python = ">=3.12"
