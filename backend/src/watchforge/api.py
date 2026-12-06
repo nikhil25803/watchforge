@@ -81,7 +81,7 @@ operating system's Bluetooth Low Energy adapter.
 `GET /search` streams discoveries, while `POST /connect` and `POST /disconnect`
 manage one active watch connection. The service is local and has no authentication.
 """,
-    version="0.0.1",
+    version="0.1.1",
     lifespan=lifespan,
     openapi_tags=[
         {"name": "System", "description": "Service readiness."},

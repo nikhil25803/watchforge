@@ -1,7 +1,7 @@
 {
   "name": "@watchforge/desktop",
   "productName": "Watchforge",
-  "version": "0.0.1",
+  "version": "0.1.1",
   "private": true,
   "description": "Watchforge desktop application",
   "main": ".vite/build/main.cjs",
