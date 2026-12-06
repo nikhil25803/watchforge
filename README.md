@@ -385,7 +385,7 @@ Export the application:
 docker run --rm --platform linux/amd64 -v "$PWD/dist/ui:/artifacts" ghcr.io/nikhil25803/watchforge-ui:latest
 ```
 
-For reproducible downloads, replace `latest` with `v0.1.1` in either command.
+For reproducible downloads, replace `latest` with `v0.1.2` in either command.
 
 The images must be public to use these commands without authentication. After the first release publishes each GHCR package, an owner must open its package settings and change its visibility to **Public**. GitHub does not allow a public package to be made private again.
 
@@ -446,7 +446,7 @@ Pull requests and pushes to `main` continue to build the Dockerfiles without pub
 
 ## Creating a release
 
-Release `v0.1.1` only after its pull request is merged and all `main` checks pass.
+Release `v0.1.2` only after its pull request is merged and all `main` checks pass.
 
 Switch to `main`:
 
@@ -463,13 +463,13 @@ git pull --ff-only
 Create the annotated tag:
 
 ```bash
-git tag -a v0.1.1 -m "WatchForge v0.1.1"
+git tag -a v0.1.2 -m "WatchForge v0.1.2"
 ```
 
 Push only the tag:
 
 ```bash
-git push origin v0.1.1
+git push origin v0.1.2
 ```
 
 The tag starts the gated release workflow. See [CHANGELOG.md](CHANGELOG.md) for the release contents.

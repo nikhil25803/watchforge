@@ -2,7 +2,7 @@
 
 All notable changes to WatchForge are documented in this file.
 
-## [0.1.1] - 2026-12-06
+## [0.1.2] - 2026-12-06
 
 ### Added
 
@@ -13,4 +13,4 @@ All notable changes to WatchForge are documented in this file.
 - GitHub Actions checks for the UI, backend, and Docker images.
 - Tag-gated GHCR publishing for the backend runtime and Linux UI artifact exporter.
 
-[0.1.1]: https://github.com/nikhil25803/watchforge/tree/v0.1.1
+[0.1.2]: https://github.com/nikhil25803/watchforge/tree/v0.1.2
