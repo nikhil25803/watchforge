@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
 import { Welcome } from '@watchforge/ui';
+import { useEffect, useRef, useState } from 'react';
 
 const API_URL = 'http://127.0.0.1:8765';
 const INTRO_DELAY_MS = 5_000;
@@ -135,13 +135,17 @@ export function App() {
       });
       const payload = (await response.json()) as ConnectionResponse | { detail?: string };
       if (!response.ok) {
-        throw new Error('detail' in payload && payload.detail ? payload.detail : 'Connection failed.');
+        throw new Error(
+          'detail' in payload && payload.detail ? payload.detail : 'Connection failed.',
+        );
       }
       setConnectedDevice((payload as ConnectionResponse).device);
     } catch (requestError) {
       if ((requestError as Error).name !== 'AbortError') {
         setConnectionError(
-          requestError instanceof Error ? requestError.message : 'Could not connect to this device.',
+          requestError instanceof Error
+            ? requestError.message
+            : 'Could not connect to this device.',
         );
       }
     } finally {
@@ -170,7 +174,9 @@ export function App() {
       setSidebarCollapsed(false);
     } catch (requestError) {
       setConnectionError(
-        requestError instanceof Error ? requestError.message : 'Could not disconnect from this device.',
+        requestError instanceof Error
+          ? requestError.message
+          : 'Could not disconnect from this device.',
       );
     } finally {
       setDisconnecting(false);
@@ -184,14 +190,22 @@ export function App() {
     return (
       <div className={`dashboard ${sidebarCollapsed ? 'dashboard--collapsed' : ''}`}>
         <aside className="sidebar">
-          <div className="sidebar__brand" aria-label="WatchForge">
+          <div className="sidebar__brand" role="img" aria-label="WatchForge">
             <span className="sidebar__brand-full">WatchForge</span>
-            <span className="sidebar__brand-short" aria-hidden="true">W</span>
+            <span className="sidebar__brand-short" aria-hidden="true">
+              W
+            </span>
           </div>
 
           <nav aria-label="Main navigation">
-            <button className="sidebar__item sidebar__item--active" type="button" aria-current="page">
-              <span className="sidebar__icon" aria-hidden="true">◆</span>
+            <button
+              className="sidebar__item sidebar__item--active"
+              type="button"
+              aria-current="page"
+            >
+              <span className="sidebar__icon" aria-hidden="true">
+                ◆
+              </span>
               <span className="sidebar__label">Dashboard</span>
             </button>
           </nav>
@@ -204,8 +218,12 @@ export function App() {
               type="button"
               title="Disconnect and return to search"
             >
-              <span className="sidebar__icon" aria-hidden="true">←</span>
-              <span className="sidebar__label">{disconnecting ? 'Disconnecting…' : 'Disconnect'}</span>
+              <span className="sidebar__icon" aria-hidden="true">
+                ←
+              </span>
+              <span className="sidebar__label">
+                {disconnecting ? 'Disconnecting…' : 'Disconnect'}
+              </span>
             </button>
             <button
               className="sidebar__item"
@@ -214,7 +232,9 @@ export function App() {
               aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
-              <span className="sidebar__icon" aria-hidden="true">{sidebarCollapsed ? '›' : '‹'}</span>
+              <span className="sidebar__icon" aria-hidden="true">
+                {sidebarCollapsed ? '›' : '‹'}
+              </span>
               <span className="sidebar__label">Collapse</span>
             </button>
           </div>
@@ -226,7 +246,9 @@ export function App() {
               <p className="eyebrow">Dashboard</p>
               <h1>{shownDevice.name ?? 'Unknown device'}</h1>
             </div>
-            <span className={`connection-status connection-status--${status.toLowerCase().replace(' ', '-')}`}>
+            <span
+              className={`connection-status connection-status--${status.toLowerCase().replace(' ', '-')}`}
+            >
               {status}
             </span>
           </header>
@@ -234,7 +256,9 @@ export function App() {
           {connectionError && (
             <div className="connection-error" role="alert">
               <p>{connectionError}</p>
-              <button onClick={() => void connectDevice(selectedDevice)} type="button">Try again</button>
+              <button onClick={() => void connectDevice(selectedDevice)} type="button">
+                Try again
+              </button>
             </div>
           )}
 
@@ -248,10 +272,22 @@ export function App() {
             </div>
 
             <dl>
-              <div><dt>Name</dt><dd>{shownDevice.name ?? 'Unknown device'}</dd></div>
-              <div><dt>Device ID</dt><dd>{shownDevice.id}</dd></div>
-              <div><dt>Signal</dt><dd>{shownDevice.rssi} dBm</dd></div>
-              <div><dt>GATT services</dt><dd>{connectedDevice?.service_count ?? '—'}</dd></div>
+              <div>
+                <dt>Name</dt>
+                <dd>{shownDevice.name ?? 'Unknown device'}</dd>
+              </div>
+              <div>
+                <dt>Device ID</dt>
+                <dd>{shownDevice.id}</dd>
+              </div>
+              <div>
+                <dt>Signal</dt>
+                <dd>{shownDevice.rssi} dBm</dd>
+              </div>
+              <div>
+                <dt>GATT services</dt>
+                <dd>{connectedDevice?.service_count ?? '—'}</dd>
+              </div>
             </dl>
           </section>
         </main>
@@ -265,7 +301,12 @@ export function App() {
 
       {introComplete && (
         <main className="device-search">
-          <button className="search-button" disabled={searching} onClick={startSearch} type="button">
+          <button
+            className="search-button"
+            disabled={searching}
+            onClick={startSearch}
+            type="button"
+          >
             {searching
               ? `Searching… ${remainingSeconds}s`
               : hasSearched
@@ -274,8 +315,14 @@ export function App() {
           </button>
 
           <div className="search-status" aria-live="polite">
-            {error && <p className="search-error" role="alert">{error}</p>}
-            {!error && searching && sortedDevices.length === 0 && <p>Scanning for nearby devices…</p>}
+            {error && (
+              <p className="search-error" role="alert">
+                {error}
+              </p>
+            )}
+            {!error && searching && sortedDevices.length === 0 && (
+              <p>Scanning for nearby devices…</p>
+            )}
             {!error && !searching && hasSearched && sortedDevices.length === 0 && (
               <p>No BLE devices found.</p>
             )}

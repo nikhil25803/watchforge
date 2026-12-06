@@ -5,7 +5,8 @@ PID_FILE := $(STATE_DIR)/watchforge.pid
 LOG_FILE := $(STATE_DIR)/watchforge.log
 BACKEND_URL := http://127.0.0.1:8765/health
 
-.PHONY: help setup run run-ui run-backend stop logs test test-ui test-backend \
+.PHONY: help setup run run-ui run-backend stop logs format format-ui format-backend \
+	lint lint-ui lint-backend test test-ui test-backend \
 	build build-ui build-backend docker-build docker-build-ui \
 	docker-build-backend docker-export-ui docker-up docker-down
 
@@ -70,6 +71,24 @@ logs: ## Follow logs from make run
 	@mkdir -p $(STATE_DIR)
 	@touch $(LOG_FILE)
 	tail -f $(LOG_FILE)
+
+format-ui: ## Format UI and shared TypeScript code with Biome
+	pnpm exec biome check --write apps/desktop packages/ui
+
+format-backend: ## Format Python backend code with Ruff
+	uv run --project backend --locked ruff format backend/src backend/tests
+	uv run --project backend --locked ruff check --fix backend/src backend/tests
+
+format: format-ui format-backend ## Format UI and backend code
+
+lint-ui: ## Check UI and shared TypeScript code with Biome
+	pnpm exec biome check apps/desktop packages/ui
+
+lint-backend: ## Check Python backend code with Ruff
+	uv run --project backend --locked ruff format --check backend/src backend/tests
+	uv run --project backend --locked ruff check backend/src backend/tests
+
+lint: lint-ui lint-backend ## Check UI and backend formatting and lint rules
 
 test-ui: ## Run renderer tests and TypeScript checks
 	pnpm --filter @watchforge/desktop run test
